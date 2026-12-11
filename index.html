@@ -7,6 +7,13 @@
 <meta name="Description" content="A free, fully offline password generator. Derives a different strong password for every site from one master password using PBKDF2-HMAC-SHA256 key stretching. Single file, no network access.">
 <meta name="viewport" content="width=1000, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<script>
+if (window.top !== window.self) {
+  document.documentElement.style.display = "none";
+  try { window.top.location = window.self.location.href; } catch (e) {}
+  window.addEventListener("DOMContentLoaded", function(){ document.documentElement.textContent = ""; });
+}
+</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23233'/%3E%3Ctext x='16' y='23' font-family='monospace' font-size='18' fill='%2300ca70' text-anchor='middle'%3E%23%3C/text%3E%3C/svg%3E">
 <style>
 :root{
@@ -48,8 +55,6 @@ button.plain{border-color:transparent;background:transparent;color:#0230e8;paddi
 .pass{width:26em;font-family:var(--mono);letter-spacing:.04em}
 .spellout{font-family:var(--mono);background:#fff;border:1px dashed var(--line);
   border-radius:4px;padding:6px 8px;min-height:1.6em;letter-spacing:.18em;white-space:pre}
-																				
-																	  
 .copy{min-width:4.2em}
 .meter{height:7px;background:#0000001a;border-radius:4px;overflow:hidden;margin:10px 0 4px;width:26em}
 .meter>i{display:block;height:100%;width:0;background:var(--warn);transition:width .25s,background .25s}
@@ -65,7 +70,6 @@ button.plain{border-color:transparent;background:transparent;color:#0230e8;paddi
 footer{margin-top:26px;color:var(--muted);font-size:.85em}
 @media (max-width:720px){
   .pass,.sitebox{width:100%}
-						
   #main{width:100%}
   .meter{width:100%}
 }
@@ -105,8 +109,6 @@ footer{margin-top:26px;color:var(--muted);font-size:.85em}
     <button id="clearall" type="button" class="plain">Clear all</button>
   </div>
 
-									  
-
   <div class="row" style="margin-top:12px">
     <label for="custid">Custom</label>
     <input id="custid" type="password" class="sitebox" autocomplete="off" autocapitalize="none"
@@ -115,7 +117,6 @@ footer{margin-top:26px;color:var(--muted);font-size:.85em}
     <button id="genbtn" type="button">Generate</button>
     <button class="copy" type="button" id="copycustom">Copy</button>
   </div>
-										 
 </section>
 
 <footer>
@@ -127,6 +128,7 @@ footer{margin-top:26px;color:var(--muted);font-size:.85em}
 </div>
 
 <script>
+if (window.top !== window.self) throw new Error("PassGen: refusing to run inside a frame");
 /* ---------------------------------------------------------------------------
  *  Parameters. Changing any of these changes every generated password.
  * ------------------------------------------------------------------------- */
@@ -467,8 +469,6 @@ var mainInput   = $("main"),
     lockBox     = $("lock"),
     custInput   = $("custid"),
     custPass    = $("otpass"),
-							 
-							 
     statusBox   = $("status"),
     barEl       = $("bar"),
     strengthEl  = $("strength");
@@ -482,16 +482,6 @@ var statusTimer = null;
 
 var iterLabel = $("iterLabel");
 if (iterLabel) iterLabel.textContent = PBKDF2_ITER.toLocaleString();
-
-																			   
-					  
-												
-						   
-				  
-									   
-   
-						   
- 
 
 /* ---- strength estimate -------------------------------------------------- */
 var COMMON = ("password passw0rd 123456 12345678 123456789 1234567890 1234567 qwerty qwertyuiop abc123 " +
@@ -581,8 +571,8 @@ function setStatus(text, cls){
 
 function applyMask(){
   var show = showBox.checked;
-  var els = document.querySelectorAll(".pass");
-  for (var i = 0; i < els.length; i++) els[i].type = show ? "text" : "password";
+  mainInput.type = show ? "text" : "password";
+  custInput.type = show ? "text" : "password";
 }
 
 function render(){
@@ -595,7 +585,6 @@ function render(){
   if (!ok || !cache.key){
     var els = document.querySelectorAll(".pass");
     for (var i = 0; i < els.length; i++) els[i].value = "";
-							  
     return;
   }
   if (custInput.value.replace(/^\s+|\s+$/g, "")) renderCustom();
@@ -702,7 +691,6 @@ function lockAll(){
   mainInput.value = ""; custInput.value = "";
   var els = document.querySelectorAll(".pass");
   for (var i = 0; i < els.length; i++) els[i].value = "";
-										  
   updateStrength();
   setStatus("Locked after " + (IDLE_LOCK_MS / 60000) + " minutes of inactivity.", "err");
 }
@@ -744,18 +732,9 @@ function suggest(){
 function highlight(field){
   field.focus();
   field.select();
-					  
-											   
-				  
-								 
-					   
-														  
-   
-							 
 }
 
 /* ---- events ------------------------------------------------------------ */
-			 
 updateStrength();
 
 mainInput.addEventListener("input",  function(){ scheduleDerive(); resetIdle(); });
@@ -765,7 +744,6 @@ mainInput.addEventListener("blur",   function(){ doDerive(); });
 showBox.addEventListener("change", applyMask);
 
 lenSel.addEventListener("change", function(){
-			   
   if (cache.key) render();
   resetIdle();
 });
