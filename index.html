@@ -48,8 +48,8 @@ button.plain{border-color:transparent;background:transparent;color:#0230e8;paddi
 .pass{width:26em;font-family:var(--mono);letter-spacing:.04em}
 .spellout{font-family:var(--mono);background:#fff;border:1px dashed var(--line);
   border-radius:4px;padding:6px 8px;min-height:1.6em;letter-spacing:.18em;white-space:pre}
-.ruler{font-family:var(--mono);color:#265bb0;user-select:none;margin:2px 0 10px;
-  padding-left:calc(9.5em + 6px);font-size:.85em;letter-spacing:.18em}
+																				
+																	  
 .copy{min-width:4.2em}
 .meter{height:7px;background:#0000001a;border-radius:4px;overflow:hidden;margin:10px 0 4px;width:26em}
 .meter>i{display:block;height:100%;width:0;background:var(--warn);transition:width .25s,background .25s}
@@ -65,7 +65,7 @@ button.plain{border-color:transparent;background:transparent;color:#0230e8;paddi
 footer{margin-top:26px;color:var(--muted);font-size:.85em}
 @media (max-width:720px){
   .pass,.sitebox{width:100%}
-  .ruler{padding-left:0}
+						
   #main{width:100%}
   .meter{width:100%}
 }
@@ -105,17 +105,17 @@ footer{margin-top:26px;color:var(--muted);font-size:.85em}
     <button id="clearall" type="button" class="plain">Clear all</button>
   </div>
 
-  <div class="ruler" id="ruler"></div>
+									  
 
   <div class="row" style="margin-top:12px">
     <label for="custid">Custom</label>
     <input id="custid" type="password" class="sitebox" autocomplete="off" autocapitalize="none"
            autocorrect="off" spellcheck="false" placeholder="Custom Label">
-    <input id="otpass" type="password" class="pass" readonly>
+    <input id="otpass" type="text" class="pass spellout" readonly>
     <button id="genbtn" type="button">Generate</button>
     <button class="copy" type="button" id="copycustom">Copy</button>
   </div>
-  <div class="spellout" id="spell"></div>
+										 
 </section>
 
 <footer>
@@ -467,8 +467,8 @@ var mainInput   = $("main"),
     lockBox     = $("lock"),
     custInput   = $("custid"),
     custPass    = $("otpass"),
-    spellBox    = $("spell"),
-    rulerBox    = $("ruler"),
+							 
+							 
     statusBox   = $("status"),
     barEl       = $("bar"),
     strengthEl  = $("strength");
@@ -483,15 +483,15 @@ var statusTimer = null;
 var iterLabel = $("iterLabel");
 if (iterLabel) iterLabel.textContent = PBKDF2_ITER.toLocaleString();
 
-/* ---- ruler -------------------------------------------------------------- */
-function buildRuler(){
-  var n = parseInt(lenSel.value, 10), s = "", i;
-  for (i = 1; i <= n; i++){
-    s += (i % 10);
-    if (i % 5 === 0 && i < n) s += " ";
-  }
-  rulerBox.textContent = s;
-}
+																			   
+					  
+												
+						   
+				  
+									   
+   
+						   
+ 
 
 /* ---- strength estimate -------------------------------------------------- */
 var COMMON = ("password passw0rd 123456 12345678 123456789 1234567890 1234567 qwerty qwertyuiop abc123 " +
@@ -595,7 +595,7 @@ function render(){
   if (!ok || !cache.key){
     var els = document.querySelectorAll(".pass");
     for (var i = 0; i < els.length; i++) els[i].value = "";
-    spellBox.textContent = "";
+							  
     return;
   }
   if (custInput.value.replace(/^\s+|\s+$/g, "")) renderCustom();
@@ -702,7 +702,7 @@ function lockAll(){
   mainInput.value = ""; custInput.value = "";
   var els = document.querySelectorAll(".pass");
   for (var i = 0; i < els.length; i++) els[i].value = "";
-  spellBox.textContent = ""; buildRuler();
+										  
   updateStrength();
   setStatus("Locked after " + (IDLE_LOCK_MS / 60000) + " minutes of inactivity.", "err");
 }
@@ -740,22 +740,22 @@ function suggest(){
   mainInput.focus();
 }
 
-/* ---- click a password to count it out ---------------------------------- */
+/* ---- select the generated password for manual copying ------------------ */
 function highlight(field){
   field.focus();
   field.select();
-  var v = field.value;
-  if (!v){ spellBox.textContent = ""; return; }
-  var out = "", i;
-  for (i = 0; i < v.length; i++){
-    out += v.charAt(i);
-    if ((i + 1) % 5 === 0 && i + 1 < v.length) out += " ";
-  }
-  spellBox.textContent = out;
+					  
+											   
+				  
+								 
+					   
+														  
+   
+							 
 }
 
 /* ---- events ------------------------------------------------------------ */
-buildRuler();
+			 
 updateStrength();
 
 mainInput.addEventListener("input",  function(){ scheduleDerive(); resetIdle(); });
@@ -765,7 +765,7 @@ mainInput.addEventListener("blur",   function(){ doDerive(); });
 showBox.addEventListener("change", applyMask);
 
 lenSel.addEventListener("change", function(){
-  buildRuler();
+			   
   if (cache.key) render();
   resetIdle();
 });
@@ -781,7 +781,7 @@ $("clearall").addEventListener("click", function(){
   mainInput.value = ""; custInput.value = "";
   var els = document.querySelectorAll(".pass");
   for (var i = 0; i < els.length; i++) els[i].value = "";
-  spellBox.textContent = ""; updateStrength(); setStatus("");
+  updateStrength(); setStatus("");
   mainInput.focus(); resetIdle();
 });
 $("genbtn").addEventListener("click", function(){
